@@ -1,38 +1,15 @@
-import { useEffect, useMemo, useState } from "react"
-import { MAX_REPS, dateFromISO, dateToISO, formatDate, type WorkoutType, TYPES, TYPE_LABELS } from "./utils";
-import {
-  CartesianGrid,
-  Label,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  Legend,
-} from "recharts";
+import { useEffect, useState } from "react"
+import { MAX_REPS, dateFromISO, dateToISO, formatDate, type WorkoutSetProps, type WorkoutType, TYPES, TYPE_LABELS } from "../components/utils";
+import Graph from "../components/graph";
 
-interface WorkoutSetProps {
-    id: string;
-    date: string;
-    reps: number;
-    type?: WorkoutType;
-}
-
-// For the chart
-const shortDate = new Intl.DateTimeFormat("en-gb", { day: "2-digit", month: "2-digit" });
-
-const TYPE_COLORS: Record<WorkoutType, string> = {
-    none: "var(--muted)",
-    sixcount: "var(--accent)",
-    navyseals: "var(--text)",
-};
+const PAGE_SIZE = 5;
 
 export default function History() {
     const [data, setData] = useState<WorkoutSetProps[]>([]);
     const [loadingData, setLoadingData] = useState(true);
     const [errorData, setErrorData] = useState(false);
     const [editingIds, setEditingIds] = useState<Set<string>>(new Set());
+    const [page, setPage] = useState(1); // table page
 
     useEffect(() => {
         try {
@@ -44,6 +21,9 @@ export default function History() {
             setLoadingData(false);
         }
     }, []);
+
+    const totalPages = Math.ceil(data.length / PAGE_SIZE);
+    const pageContent = data.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
     function startEdit(id: string) {
         setEditingIds(prev => new Set(prev).add(id));
@@ -63,6 +43,11 @@ export default function History() {
         const editedData = data.filter(item => item.id !== id);
         setData(editedData);
         localStorage.setItem("workout-sets", JSON.stringify(editedData));
+        finishEdit(id);
+
+        // Avoid empty table page
+        const newTotalPages = Math.ceil(editedData.length / PAGE_SIZE);
+        if (page > newTotalPages) setPage(Math.max(1, newTotalPages));
     }
 
     function handleSave(id: string, reps: number, date: string, type: WorkoutType) {
@@ -74,22 +59,6 @@ export default function History() {
         localStorage.setItem("workout-sets", JSON.stringify(editedData));
         finishEdit(id);
     };
-
-    // For the chart
-    const chartData = useMemo(() => 
-        [...data]
-            .sort((a, b) => a.date.localeCompare(b.date))
-            .map((item) => ({ 
-                date: new Date(item.date).getTime(), 
-                [item.type ?? "none"]: item.reps 
-            })),
-        [data]
-    );
-
-    // Multiple entries on the same day make only 1 tick
-    const dayTicks = [...new Map(chartData.map(
-        p => [shortDate.format(p.date), p.date]
-    )).values()];
 
     return (
         <section className="flex flex-col justify-center items-center gap-6">
@@ -106,14 +75,14 @@ export default function History() {
                 <>
                     {/* table */}
                     <h3 className="text-2xl font-semibold text-(color:--muted)">Table</h3>
-                    <section className="grid grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
+                    <section className="grid min-h-[16rem] content-start grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
                         <div className="col-span-4 grid grid-cols-subgrid text-sm font-semibold text-(color:--muted)">                    
                             <span className="text-center">Reps</span>
                             <span className="px-3">Date</span>
                             <span className="text-center">Type</span>
                             <span />
                         </div>
-                        {data.map(item => (
+                        {pageContent.map(item => (
                             (editingIds.has(item.id) ?
                                 <EditRow 
                                     key={item.id} 
@@ -144,53 +113,27 @@ export default function History() {
                             )
                         ))}
                     </section>
-
-                    {/* graph */}
+                        {totalPages > 1 && (
+                            <nav className="flex items-center gap-4" aria-label="Pagination">
+                                <button 
+                                    className="btn btn-sm btn-muted"
+                                    onClick={() => setPage((prev) => prev - 1)}
+                                    disabled={page === 1}
+                                >
+                                    Previous
+                                </button>
+                                <span className="text-(color:--muted) tabular-nums">{page} / {totalPages}</span>
+                                <button 
+                                    className="btn btn-sm btn-muted"
+                                    onClick={() => setPage((prev) => prev + 1)}
+                                    disabled={page === totalPages}
+                                >
+                                    Next
+                                </button>
+                            </nav>
+                        )}
                     <h3 className="text-2xl font-semibold text-(color:--muted)">Graph</h3>
-                    <div className="h-72 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={chartData} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
-                                <CartesianGrid stroke="var(--surface)" vertical={false} />
-                                <XAxis
-                                    dataKey="date"
-                                    type="number"
-                                    scale="time"
-                                    domain={["dataMin", "dataMax"]}
-                                    ticks={dayTicks}
-                                    tickFormatter={(date) => shortDate.format(date)}
-                                    stroke="var(--muted)"
-                                    tickLine={false}
-                                    tickMargin={8}
-                                >
-                                    <Label value="Date" position="bottom" offset={8} fill="var(--muted)" />
-                                </XAxis>
-                                <YAxis 
-                                    stroke="var(--muted)" 
-                                    allowDecimals={false} 
-                                    tickLine={false}
-                                    tickMargin={8}
-                                >
-                                    <Label value="Reps" position="insideLeft" angle={-90} style={{ textAnchor: "middle" }} fill="var(--muted)" />
-                                </YAxis>
-                                <Tooltip
-                                    labelFormatter={(date) => formatDate(new Date(Number(date)))}
-                                    contentStyle={{ background: "var(--surface)", border: "none", borderRadius: 12 }}
-                                />
-                                <Legend position="top" offset={6} />
-                                {TYPES.map(type => (
-                                    <Line 
-                                        key={type.value} 
-                                        type="monotone" 
-                                        dataKey={type.value} 
-                                        name={type.label}
-                                        stroke={TYPE_COLORS[type.value]} 
-                                        strokeWidth={2} 
-                                        connectNulls
-                                    />
-                                ))}
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
+                    <Graph data={data}/>
                 </>
             )}
         </section>

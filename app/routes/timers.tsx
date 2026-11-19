@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router"; // react-router-dom on v6
-import { TIME_SET } from "./utils";
+import { TIME_SET } from "../components/utils";
 
 const COUNTDOWN = 5; // 5 seconds
 

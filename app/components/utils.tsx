@@ -6,6 +6,13 @@ export function changeTimeSet(newTime: number) {
     MAX_REPS = newTime;
 };
 
+export interface WorkoutSetProps {
+    id: string;
+    date: string;
+    reps: number;
+    type?: WorkoutType;
+}
+
 export type WorkoutType = "sixcount" | "navyseals" | "none";
 
 // Workout types for the radio buttons

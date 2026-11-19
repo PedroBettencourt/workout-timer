@@ -1,0 +1,90 @@
+import {
+  CartesianGrid,
+  Label,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  Legend,
+} from "recharts";
+import { type WorkoutSetProps, type WorkoutType, formatDate, TYPES } from "./utils";
+import { useMemo } from "react";
+
+const shortDate = new Intl.DateTimeFormat("en-gb", { day: "2-digit", month: "2-digit" });
+
+const TYPE_COLORS: Record<WorkoutType, string> = {
+    none: "var(--muted)",
+    sixcount: "var(--accent)",
+    navyseals: "var(--text)",
+};
+
+export default function Graph({data}: {data: WorkoutSetProps[]}) {
+
+    const chartData = useMemo(() => 
+        [...data]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .map((item) => ({ 
+                date: new Date(item.date).getTime(), 
+                [item.type ?? "none"]: item.reps 
+            })),
+        [data]
+    );
+
+    // Multiple entries on the same day make only 1 tick
+    const dayTicks = useMemo(() => 
+        [...new Map(
+            chartData.map(
+                p => [shortDate.format(p.date), p.date]
+            )).values()
+        ], [chartData]
+    );
+
+    return(
+        <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
+                    <CartesianGrid stroke="var(--surface)" vertical={false} />
+                    <XAxis
+                        dataKey="date"
+                        type="number"
+                        scale="time"
+                        domain={["dataMin", "dataMax"]}
+                        ticks={dayTicks}
+                        tickFormatter={(date) => shortDate.format(date)}
+                        stroke="var(--muted)"
+                        tickLine={false}
+                        tickMargin={8}
+                    >
+                        <Label value="Date" position="bottom" offset={8} fill="var(--muted)" />
+                    </XAxis>
+                    <YAxis 
+                        stroke="var(--muted)" 
+                        allowDecimals={false} 
+                        tickLine={false}
+                        tickMargin={8}
+                    >
+                        <Label value="Reps" position="insideLeft" angle={-90} style={{ textAnchor: "middle" }} fill="var(--muted)" />
+                    </YAxis>
+                    <Tooltip
+                        labelFormatter={(date) => formatDate(new Date(Number(date)))}
+                        contentStyle={{ background: "var(--surface)", border: "none", borderRadius: 12 }}
+                    />
+                    <Legend position="top" offset={6} />
+                    {TYPES.map(type => (
+                        <Line 
+                            key={type.value} 
+                            type="monotone" 
+                            dataKey={type.value} 
+                            name={type.label}
+                            stroke={TYPE_COLORS[type.value]} 
+                            strokeWidth={2} 
+                            connectNulls
+                        />
+                    ))}
+                </LineChart>
+            </ResponsiveContainer>
+        </div>
+    )
+}
