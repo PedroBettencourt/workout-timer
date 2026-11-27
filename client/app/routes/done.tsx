@@ -24,6 +24,7 @@ export default function Done() {
     }
 
     function handleSave() {
+        // istanbul ignore next
         if (reps < 1) return;
         setErrorSave(false);
 

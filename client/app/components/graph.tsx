@@ -20,26 +20,27 @@ const TYPE_COLORS: Record<WorkoutType, string> = {
     navyseals: "var(--text)",
 };
 
-export default function Graph({data}: {data: WorkoutSetProps[]}) {
-
-    const chartData = useMemo(() => 
-        [...data]
+export function buildChartData(data: WorkoutSetProps[]) {
+    return [...data]
             .sort((a, b) => a.date.localeCompare(b.date))
             .map((item) => ({ 
                 date: new Date(item.date).getTime(), 
                 [item.type ?? "none"]: item.reps 
-            })),
-        [data]
-    );
+            }));
+};
+
+export function buildDayTicks(chartData: { date: number }[], formatter: Intl.DateTimeFormat) {
+    return [...new Map (
+        chartData.map(p => [formatter.format(p.date), p.date])
+    ).values()]
+};
+
+export default function Graph({data}: {data: WorkoutSetProps[]}) {
+
+    const chartData = useMemo(() => buildChartData(data), [data]);
 
     // Multiple entries on the same day make only 1 tick
-    const dayTicks = useMemo(() => 
-        [...new Map(
-            chartData.map(
-                p => [shortDate.format(p.date), p.date]
-            )).values()
-        ], [chartData]
-    );
+    const dayTicks = useMemo(() => buildDayTicks(chartData, shortDate), [chartData]);
 
     return(
         <div className="h-72 w-full">

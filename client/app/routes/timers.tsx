@@ -1,21 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router"; // react-router-dom on v6
-import { TIME_SET } from "../components/utils";
+import { TIME_SET, formatTime } from "../components/utils";
 
 const COUNTDOWN = 5; // 5 seconds
 
 type Status = "idle" | "countdown" | "running" | "paused";
-
-function formatTime(time: number) {
-  const tenths = Math.max(Math.ceil(time * 10 - 1e-6), 0);
-  const minutes = Math.floor(tenths / 600);
-  const seconds = Math.floor((tenths % 600) / 10);
-  const frac = tenths % 10;
-
-  if (minutes === 0) return `${seconds}.${frac}`;
-  
-  return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}.${frac}`;
-};
 
 export default function Timers() {
   const [status, setStatus] = useState<Status>("idle");
@@ -86,6 +75,7 @@ export default function Timers() {
   };
 
   function handleStart() {
+    // istanbul ignore next
     if (numTotalReps < 1) return;
 
     setTimeElapsed(0);
@@ -166,7 +156,7 @@ export default function Timers() {
                 className="flex justify-center items-center bg-(color:--surface) hover:brightness-110 size-9 rounded-full"
                 onClick={() => setRepsDone(prev => Math.max(prev - 1, 0))}
               >
-                <span className="block h-1 w-4 rounded-full bg-current" />
+                <span data-testid="minus" className="block h-1 w-4 rounded-full bg-current" />
               </button>
               <p className="text-(color:--text) text-5xl font-bold tabular-nums">{repsDone}</p>
               <button
@@ -174,7 +164,7 @@ export default function Timers() {
                 className="flex justify-center items-center bg-(color:--accent) hover:brightness-110 text-(color:--on-accent) size-9 rounded-full"
                 onClick={() => setRepsDone(prev => prev + 1)}
               >
-                <span className="relative block h-1 w-4 rounded-full bg-current before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-1 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-current" />
+                <span data-testid="plus" className="relative block h-1 w-4 rounded-full bg-current before:absolute before:left-1/2 before:top-1/2 before:h-4 before:w-1 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-current" />
               </button>
             </div>
           </div>

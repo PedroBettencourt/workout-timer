@@ -68,14 +68,14 @@ export default function History() {
             <h2 className="text-4xl font-semibold text-(color:--muted)">History</h2>
 
             {!loadingData && !errorData && data.length === 0 && (
-                <p className="text-(color:--muted)">No workouts saved yet.</p>
+                <p className="text-(color:--muted)">No workouts saved yet</p>
             )}
             
             {data.length > 0 && (
                 <>
                     {/* table */}
                     <h3 className="text-2xl font-semibold text-(color:--muted)">Table</h3>
-                    <section className="grid min-h-[16rem] content-start grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
+                    <section className="grid min-h-[17rem] content-start grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
                         <div className="col-span-4 grid grid-cols-subgrid text-sm font-semibold text-(color:--muted)">                    
                             <span className="text-center">Reps</span>
                             <span className="px-3">Date</span>

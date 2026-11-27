@@ -26,6 +26,19 @@ export const TYPE_LABELS = Object.fromEntries(
   TYPES.map((t) => [t.value, t.label])
 ) as Record<WorkoutType, string>;
 
+// Time format for timers
+export function formatTime(time: number) {
+  const tenths = Math.max(Math.ceil(time * 10 - 1e-6), 0);
+  const minutes = Math.floor(tenths / 600);
+  const seconds = Math.floor((tenths % 600) / 10);
+  const frac = tenths % 10;
+
+  if (minutes === 0) return `${seconds}.${frac}`;
+  
+  return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}.${frac}`;
+};
+
+
 // Format date (e.g. "30/10/2026, 14:03")
 const dateFormatter = new Intl.DateTimeFormat("en-gb", {
   day: "2-digit",

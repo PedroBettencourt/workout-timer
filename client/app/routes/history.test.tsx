@@ -1,0 +1,188 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Routes, Route } from "react-router";
+import History from "./history";
+import type { WorkoutSetProps } from "~/components/utils";
+  
+function setup(entries?: WorkoutSetProps[]) {
+    const defaultEntries = [
+            { id: "1", date: "2026-01-01T00:00:00.000Z", reps: 1 },
+            { id: "2", date: "2026-02-02T00:00:00.000Z", reps: 2, type: "sixcount" },
+            { id: "3", date: "2026-03-03T00:00:00.000Z", reps: 3, type: "navyseals" },
+        ];
+    localStorage.setItem("workout-sets", JSON.stringify(entries ?? defaultEntries));
+
+    render(
+        <MemoryRouter>
+            <Routes>
+                <Route index element={<History />} />
+            </Routes>
+        </MemoryRouter>
+    );
+};
+
+const moreEntries: WorkoutSetProps[] = [
+    { id: "1", date: "2026-01-01T00:00:00.000Z", reps: 1 },
+    { id: "2", date: "2026-02-02T00:00:00.000Z", reps: 2, type: "sixcount" },
+    { id: "3", date: "2026-03-03T00:00:00.000Z", reps: 3, type: "navyseals" },
+    { id: "4", date: "2026-01-01T00:00:00.000Z", reps: 4 },
+    { id: "5", date: "2026-02-02T00:00:00.000Z", reps: 5, type: "none" },
+    { id: "6", date: "2026-03-03T00:00:00.000Z", reps: 6, type: "none" },
+];
+
+describe("History", () => {
+
+    beforeEach(() => localStorage.clear());
+
+    afterEach(() => {
+        localStorage.clear();
+        vi.restoreAllMocks();
+    });
+
+    it("shows no workouts saved if no workouts exist", () => {
+        render(
+            <MemoryRouter>
+                <Routes>
+                    <Route index element={<History />} />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        expect(screen.getByText("History")).toBeInTheDocument();
+        expect(screen.getByText("No workouts saved yet")).toBeInTheDocument();
+        expect(screen.queryByText("Reps")).not.toBeInTheDocument();
+    });
+
+    it("renders table", () => {
+        setup();
+
+        // Columns
+        expect(screen.getByText("Reps")).toBeInTheDocument();
+        expect(screen.getByText("Date")).toBeInTheDocument();
+        expect(screen.getByText("Type")).toBeInTheDocument();
+        
+        // Values
+        expect(screen.getByText("1")).toBeInTheDocument();
+        expect(screen.getByText("01/01/2026, 00:00")).toBeInTheDocument();
+        expect(screen.getByText("None")).toBeInTheDocument();
+    });
+
+    it("if data fails to load shows error", () => {
+        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new Error("storage error");
+        });
+        
+        render(
+            <MemoryRouter>
+                <Routes>
+                    <Route index element={<History />} />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        expect(screen.getByText("Error. Try again")).toBeInTheDocument();
+        vi.restoreAllMocks();
+    })
+
+    it("clicking edit row shows editing field", () => {
+        setup();
+
+        // Clicks on first edit button
+        fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+        expect(screen.getByDisplayValue("1")).toBeInTheDocument();
+        expect(screen.getByDisplayValue("2026-01-01T00:00")).toBeInTheDocument();
+        expect(screen.getByDisplayValue("None")).toBeInTheDocument();
+    });
+
+    it("editing reps, date and type in a row is successful", () => {
+        setup();
+        fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+        fireEvent.change(screen.getByDisplayValue("2026-01-01T00:00"), { target: { value: "2026-01-10T00:00" } });
+        fireEvent.change(screen.getByDisplayValue("None"), { target: { value: "sixcount" } });
+
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        expect(screen.getByText("10")).toBeInTheDocument();
+        expect(screen.getByText("10/01/2026, 00:00")).toBeInTheDocument();
+        expect(screen.getAllByText("6-Count")).toHaveLength(2);
+
+        // Local storage is also updated
+        const saved = JSON.parse(localStorage.getItem("workout-sets")!);
+        expect(saved[2]).toEqual({
+            "id": "1",
+            "date": "2026-01-10T00:00:00.000Z",
+            "reps": 10,
+            "type": "sixcount",
+        });
+    });
+
+    it("canceling the edit makes the row have the old values", () => {
+        setup();
+        fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(screen.getByText("1")).toBeInTheDocument();
+    });
+
+    it("if there are no reps or date then saving is impossible", () => {
+        setup();
+        fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    });
+
+    it("deleting and then not confirming does not delete the row", () => {
+        setup();
+
+        vi.spyOn(window, "confirm").mockReturnValue(false);
+        fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+        expect(screen.getByText("1")).toBeInTheDocument();
+    });
+
+    it("accepting the deletion deletes the row", () => {
+        setup();
+
+        vi.spyOn(window, "confirm").mockReturnValue(true);
+        fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+        expect(screen.queryByText("1")).not.toBeInTheDocument();
+    });
+
+    it("no pages are shown if there are less than 6 entries", () => {
+        setup();
+
+        expect(screen.queryByText("1 / 2")).not.toBeInTheDocument();
+    });
+
+    it("page browsing works correctly", () => {
+        setup(moreEntries);
+
+        expect(screen.getByText("1 / 2"));
+        expect(screen.queryByText("6")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        expect(screen.getByText("6")).toBeInTheDocument();
+        expect(screen.getByText("2 / 2")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+        expect(screen.queryByText("6")).not.toBeInTheDocument();
+        expect(screen.getByText("1 / 2")).toBeInTheDocument();
+    });
+
+    it("deleting last row in the page renders the page before", () => {
+        setup(moreEntries);
+        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        expect(screen.getByText("6")).toBeInTheDocument();
+        expect(screen.getByText("2 / 2")).toBeInTheDocument();
+
+        vi.spyOn(window, "confirm").mockReturnValue(true);
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+        expect(screen.queryByText("6")).not.toBeInTheDocument();
+        expect(screen.queryByText("2 / 2")).not.toBeInTheDocument();
+    });
+});
