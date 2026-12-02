@@ -1,0 +1,26 @@
+// use prisma-8
+
+enum WorkoutType {
+  none = "none"
+  sixcount = "sixcount"
+  navyseals = "navyseals"
+}
+
+model User {
+  id        Uuid                @id @onCreate(uuid())
+  email     String             @unique
+  username  String?
+  passwordHash String
+  sets      WorkoutSet[]
+  createdAt DateTime           @default(now())
+}
+
+model WorkoutSet {
+  id Uuid @id @onCreate(uuid())
+  date DateTime
+  reps Int
+  type WorkoutType @default(none)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId Uuid
+  @@index([userId, date])
+}
