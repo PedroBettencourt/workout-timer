@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 import History from "./history";
-import type { WorkoutSetProps } from "~/components/utils";
+import type { WorkoutSetProps } from "../../../shared/utils";
   
 function setup(entries?: WorkoutSetProps[]) {
     const defaultEntries = [

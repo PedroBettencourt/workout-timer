@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
-import { MAX_REPS, formatDate, type WorkoutType, TYPES } from "../components/utils";
-
+import { formatDate, TYPES } from "../components/utils";
+import { MAX_REPS, type WorkoutType } from "../../../shared/utils";
 
 export default function Done() {
     const navigate = useNavigate();

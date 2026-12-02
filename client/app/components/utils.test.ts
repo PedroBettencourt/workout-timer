@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatTime, formatDate, dateFromISO, dateToISO, changeTimeSet, TIME_SET, MAX_REPS } from "./utils";
+import { formatTime, formatDate, dateFromISO, dateToISO } from "./utils";
+import { changeTimeSet, TIME_SET, MAX_REPS } from "../../../shared/utils"
 
 describe("formatTime", () => {
     it("shows only seconds under 1 minute", () => {

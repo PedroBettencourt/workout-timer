@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { MAX_REPS, dateFromISO, dateToISO, formatDate, type WorkoutSetProps, type WorkoutType, TYPES, TYPE_LABELS } from "../components/utils";
+import { dateFromISO, dateToISO, formatDate, TYPES, TYPE_LABELS } from "../components/utils";
+import { MAX_REPS, type WorkoutSetProps, type WorkoutType } from "../../../shared/utils";
 import Graph from "../components/graph";
 
 const PAGE_SIZE = 5;

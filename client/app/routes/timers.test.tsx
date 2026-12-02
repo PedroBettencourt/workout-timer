@@ -2,7 +2,7 @@ import { render, screen, act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router";
 import Timers from "./timers";
-import { TIME_SET } from "../components/utils";
+import { TIME_SET } from "../../../shared/utils";
 
 function Done() {
     const location = useLocation();

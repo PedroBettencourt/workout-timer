@@ -9,7 +9,8 @@ import {
   YAxis,
   Legend,
 } from "recharts";
-import { type WorkoutSetProps, type WorkoutType, formatDate, TYPES } from "./utils";
+import { type WorkoutSetProps, type WorkoutType } from "../../../shared/utils";
+import { formatDate, TYPES } from "./utils";
 import { useMemo } from "react";
 
 const shortDate = new Intl.DateTimeFormat("en-gb", { day: "2-digit", month: "2-digit" });
