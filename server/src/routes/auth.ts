@@ -32,10 +32,6 @@ router.post("/register", validateUser, async (req: Request, res: Response) => {
     }
 
     const { email, password, username } = req.body;
-    if (!email || !password) {
-        res.status(400).json({ error: "Email and password are required" });
-        return ;
-    }
 
     const existingEmail = await findUserByEmail(email);
     if (existingEmail) {
@@ -48,14 +44,14 @@ router.post("/register", validateUser, async (req: Request, res: Response) => {
         if (existingUsername) {
             res.status(409).json({ error: "Username already in use"});
             return;
-        };
+        }
     }
 
     const passwordHash = await argon2.hash(password);
     const user = await createUser(email, passwordHash, username);
     const token = signToken(user.id);
 
-    res.json({ token });
+    res.status(201).json({ token });
 });
 
 const validateLogin = [

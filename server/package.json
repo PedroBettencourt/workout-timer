@@ -7,7 +7,8 @@
     "dev": "ts-node-dev --respawn src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "postinstall": "prisma skills sync || exit 0"
+    "postinstall": "prisma skills sync || exit 0",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@prisma/orm-postgres": "^8.0.0-rc.25",
     "argon2": "^0.45.2",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-validator": "^7.3.2",
@@ -28,7 +30,10 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
-    "prisma": "^8.0.0-rc.36"
+    "@types/supertest": "^7.2.1",
+    "prisma": "^8.0.0-rc.36",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true

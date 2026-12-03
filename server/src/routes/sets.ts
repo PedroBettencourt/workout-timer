@@ -18,7 +18,8 @@ const validateSet = [
         .withMessage("Invalid reps"),
     body("type")
         .exists()
-        .isIn(["sixcount", "navyseals", "none"]),
+        .isIn(["sixcount", "navyseals", "none"])
+        .withMessage("Invalid type"),
 ];
 
 router.get("/", async (req: AuthRequest, res: Response) => {
@@ -35,14 +36,10 @@ router.post("/", validateSet, async(req: AuthRequest, res: Response) => {
     }
 
     const { date, reps, type } = req.body;
-    if (!date || !reps) {
-        res.status(400).json({ error: "date and reps are required" });
-        return;
-    }
 
     const created = await createSet(req.userId!, new Date(date), reps, (type ?? "none") as WorkoutType);
 
-    res.json(created);
+    res.status(201).json(created);
 });
 
 router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
@@ -53,10 +50,6 @@ router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
     }
 
     const { date, reps, type } = req.body;
-    if (!date || !reps) {
-        res.status(400).json({ error: "date and reps are required" });
-        return;
-    }
 
     const updated = await updateSet(req.params.id as string, req.userId!, new Date(date), reps, (type ?? "none") as WorkoutType);
     if (!updated) {
@@ -64,17 +57,17 @@ router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
         return;
     }
 
-    res.json(updated);
+    res.status(200).json(updated);
 });
 
 router.delete("/:id", async(req: AuthRequest, res: Response) => {
     const deleted = await deleteSet(req.params.id as string, req.userId!);
     if (!deleted) {
-        res.status(404).json({ error: "not found" });
+        res.status(404).json({ error: "Not found" });
         return;
     }
 
-    res.json(deleted);
+    res.status(200).json(deleted);
 });
 
 export default router;

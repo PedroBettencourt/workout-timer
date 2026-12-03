@@ -16,5 +16,5 @@
   "include": [
     "src/**/*",
     "../shared/**/*"
-  ]
+, "vitest.config.ts"  ]
 }
