@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { formatDate, TYPES } from "../components/utils";
 import { MAX_REPS, type WorkoutType } from "../../../shared/utils";
+import { BACKEND_URL } from "../components/api";
 
 export default function Done() {
     const navigate = useNavigate();
@@ -12,7 +13,7 @@ export default function Done() {
     const [type, setType] = useState<WorkoutType>("none");
 
     const [loadingSave, setLoadingSave] = useState(false); // For future backend
-    const [errorSave, setErrorSave] = useState(false);
+    const [errorSave, setErrorSave] = useState<string[]>([]);
     
     // Sends user back to main page if there are no reps
     if (!initialReps) return <Navigate to="/" replace />;
@@ -23,23 +24,43 @@ export default function Done() {
         setReps(Math.min(value, MAX_REPS));
     }
 
-    function handleSave() {
+    async function handleSave() {
         // istanbul ignore next
         if (reps < 1) return;
-        setErrorSave(false);
+        setErrorSave([]);
 
-        try {
+        const token = localStorage.getItem("token");
+        if (token) {
             setLoadingSave(true);
+            try {
+                const res = await fetch(`${BACKEND_URL}/sets`, {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json", 
+                        "Authorization": `Bearer ${token}` 
+                    },
+                    body: JSON.stringify({ reps, date: now.toISOString(), type }),
+                });
+                const body = await res.json();
+
+                if(!res.ok) {
+                    setErrorSave(body.errors ?? ["Something went wrong"]);
+                    return;
+                }
+            } catch {
+                setErrorSave(["Could not connect to server"]);
+                return;
+            } finally {
+                setLoadingSave(false);
+            }
+
+        } else {
             const entry = { id: crypto.randomUUID(), date: now.toISOString(), reps: reps, type: type }
             const saved = JSON.parse(localStorage.getItem("workout-sets") ?? "[]");
             const sortedData = [entry, ...saved]
                 .sort((a, b) => b.date.localeCompare(a.date));
 
             localStorage.setItem("workout-sets", JSON.stringify(sortedData));
-        } catch {
-            setErrorSave(true);
-            setLoadingSave(false);
-            return;
         }
 
         navigate("/history", { replace: true });
@@ -105,27 +126,22 @@ export default function Done() {
                 {reps === 1 ? " rep" : " reps"} on {formatDate(now)}?</p>
 
             <div className="flex flex-col items-center gap-5">
-                {!loadingSave && (
-                    <button
-                        className="btn btn-lg btn-accent"
-                        onClick={handleSave}
-                        disabled= {reps < 1}
-                    >
-                        Save
-                    </button>
-                )}
-                {loadingSave && (
-                    <p>Saving...</p>
-                )}
                 <button
-                    className="btn btn-sm btn-muted"
+                    className="btn btn-lg btn-accent w-20"
+                    onClick={handleSave}
+                    disabled= {loadingSave || reps < 1}
+                >
+                    {loadingSave ? "Saving..." : "Save"}
+                </button>
+                <button
+                    className="btn btn-sm btn-muted w-20"
                     onClick={handleRetry}
                     >
                     Retry
                 </button>
-                {errorSave && (
-                    <p role="alert" className="text-center text-(color:--muted)">Error while saving. Try again</p>
-                )}
+                {errorSave.length > 0 && errorSave.map((error, i) => (
+                    <p key={i} role="alert" className="text-center text-(color:--muted)">{error}</p>
+                ))}
             </div>
 
         </section>

@@ -54,9 +54,9 @@ describe("Post", () => {
         
         expect(res.status).toBe(400);
         const errors = res.body.errors;
-        expect(errors[0].msg).toBe("Invalid date");
-        expect(errors[1].msg).toBe("Invalid reps");
-        expect(errors[2].msg).toBe("Invalid type");
+        expect(errors[0]).toBe("Invalid date");
+        expect(errors[1]).toBe("Invalid reps");
+        expect(errors[2]).toBe("Invalid type");
     });
 
     it("returns 400 when date or reps or type are missing", async () => {
@@ -67,7 +67,7 @@ describe("Post", () => {
         
         expect(res.status).toBe(400);
         const errors = res.body.errors;
-        expect(errors[0].msg).toBe("Invalid value");
+        expect(errors[0]).toBe("Invalid value");
     });
 
     it ("returns 201 for successful creation", async () => {
@@ -100,9 +100,9 @@ describe("Patch", () => {
         
         expect(res.status).toBe(400);
         const errors = res.body.errors;
-        expect(errors[0].msg).toBe("Invalid date");
-        expect(errors[1].msg).toBe("Invalid reps");
-        expect(errors[2].msg).toBe("Invalid type");
+        expect(errors[0]).toBe("Invalid date");
+        expect(errors[1]).toBe("Invalid reps");
+        expect(errors[2]).toBe("Invalid type");
     });
 
     it("returns 404 if set id does not exist", async () => {
@@ -114,7 +114,7 @@ describe("Patch", () => {
             .send({...mockedSet, reps: 15});
         
         expect(res.status).toBe(404);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Not found");
     });
 
@@ -148,7 +148,7 @@ describe("Delete", () => {
             .set(authHeader);
 
         expect(res.status).toBe(404);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Not found");
     });
 

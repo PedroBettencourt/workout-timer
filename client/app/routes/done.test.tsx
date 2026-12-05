@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 import Done from "./done";
@@ -23,9 +23,15 @@ function setup(reps: number|null = 10) {
     );
 };
 
-describe("Timers", () => {
+const mockFetch = vi.fn();
+vi.stubGlobal("fetch", mockFetch);
 
-    beforeEach(() => localStorage.clear());
+describe("Done", () => {
+
+    beforeEach(() => {
+        localStorage.clear();
+        vi.clearAllMocks();
+    });
 
     it("renders with reps", () => {
         setup();
@@ -61,6 +67,18 @@ describe("Timers", () => {
 
         expect(screen.getByText("History")).toBeInTheDocument();
     });
+
+    it("saves to backend when token exists", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockResolvedValue({ ok: true, json: async () => ({}) });
+        
+        setup();
+        fireEvent.submit(screen.getByLabelText(/reps/i).closest("form")!);
+
+        await waitFor(() => {
+            expect(screen.getByText("History")).toBeInTheDocument();
+        });
+    })
 
     it("saving is disabled when reps are removed", () => {
         setup();
@@ -108,15 +126,32 @@ describe("Timers", () => {
         expect(saved[2].reps).toBe(2);
     });
 
-    it("shows error when saving fails", () => {
-        vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw new Error("storage full");
+    it("shows error when backend save fails", async () =>  {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockResolvedValue({
+            ok: false,
+            json: async () => ({ errors: ["Something went wrong"] }),
         });
 
         setup();
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-        expect(screen.getByRole("alert")).toBeInTheDocument();
-        vi.restoreAllMocks();
+        await waitFor(() => {
+            expect(screen.getByRole("alert")).toBeInTheDocument();
+            expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+        });
+    });
+
+    it("shows error when backend is unreachable", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockRejectedValue(new Error("Network error"));
+
+        setup();
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => {
+            expect(screen.getByRole("alert")).toBeInTheDocument();
+            expect(screen.getByText("Could not connect to server")).toBeInTheDocument();
+        });
     });
 });

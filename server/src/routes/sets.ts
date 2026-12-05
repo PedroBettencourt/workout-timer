@@ -17,7 +17,7 @@ const validateSet = [
         .isInt({ min: 1, max: MAX_REPS })
         .withMessage("Invalid reps"),
     body("type")
-        .exists()
+        .optional()
         .isIn(["sixcount", "navyseals", "none"])
         .withMessage("Invalid type"),
 ];
@@ -31,7 +31,7 @@ router.get("/", async (req: AuthRequest, res: Response) => {
 router.post("/", validateSet, async(req: AuthRequest, res: Response) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        res.status(400).json(errors);
+        res.status(400).json({ errors: errors.array().map(e => e.msg) });
         return;
     }
 
@@ -45,7 +45,7 @@ router.post("/", validateSet, async(req: AuthRequest, res: Response) => {
 router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        res.status(400).json(errors);
+        res.status(400).json({ errors: errors.array().map(e => e.msg) });
         return;
     }
 
@@ -53,7 +53,7 @@ router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
 
     const updated = await updateSet(req.params.id as string, req.userId!, new Date(date), reps, (type ?? "none") as WorkoutType);
     if (!updated) {
-        res.status(404).json({ error: "Not found" });
+        res.status(404).json({ errors: ["Not found"] });
         return;
     }
 
@@ -63,7 +63,7 @@ router.patch("/:id", validateSet, async(req: AuthRequest, res: Response) => {
 router.delete("/:id", async(req: AuthRequest, res: Response) => {
     const deleted = await deleteSet(req.params.id as string, req.userId!);
     if (!deleted) {
-        res.status(404).json({ error: "Not found" });
+        res.status(404).json({ errors: ["Not found"] });
         return;
     }
 

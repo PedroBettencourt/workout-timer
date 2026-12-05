@@ -27,7 +27,7 @@ const validateUser = [
 router.post("/register", validateUser, async (req: Request, res: Response) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        res.status(400).json(errors);
+        res.status(400).json({ errors: errors.array().map(e => e.msg) });
         return;
     }
 
@@ -35,14 +35,14 @@ router.post("/register", validateUser, async (req: Request, res: Response) => {
 
     const existingEmail = await findUserByEmail(email);
     if (existingEmail) {
-        res.status(409).json({ error: "Email already in use"});
+        res.status(409).json({ errors: ["Email already in use"] });
         return;
     }
 
     if (username) {
         const existingUsername = await findUserByUsername(username);
         if (existingUsername) {
-            res.status(409).json({ error: "Username already in use"});
+            res.status(409).json({ errors: ["Username already in use"] });
             return;
         }
     }
@@ -62,7 +62,7 @@ const validateLogin = [
 router.post("/login", validateLogin, async (req: Request, res: Response) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        res.status(400).json(errors);
+        res.status(400).json({ errors: errors.array().map(e => e.msg) });
         return;
     };
 
@@ -70,7 +70,7 @@ router.post("/login", validateLogin, async (req: Request, res: Response) => {
 
     const user = await findUserByEmail(email);
     if (!user || !(await argon2.verify(user.passwordHash, password))) {
-        res.status(401).json({ error: "Invalid credentials" });
+        res.status(401).json({ errors: ["Invalid credentials"] });
         return;
     }
 

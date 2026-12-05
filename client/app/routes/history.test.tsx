@@ -1,15 +1,16 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 import History from "./history";
 import type { WorkoutSetProps } from "../../../shared/utils";
   
-function setup(entries?: WorkoutSetProps[]) {
-    const defaultEntries = [
+const defaultEntries = [
             { id: "1", date: "2026-01-01T00:00:00.000Z", reps: 1 },
             { id: "2", date: "2026-02-02T00:00:00.000Z", reps: 2, type: "sixcount" },
             { id: "3", date: "2026-03-03T00:00:00.000Z", reps: 3, type: "navyseals" },
         ];
+
+function setup(entries?: WorkoutSetProps[]) {
     localStorage.setItem("workout-sets", JSON.stringify(entries ?? defaultEntries));
 
     render(
@@ -20,6 +21,9 @@ function setup(entries?: WorkoutSetProps[]) {
         </MemoryRouter>
     );
 };
+
+const mockFetch = vi.fn();
+vi.stubGlobal("fetch", mockFetch);
 
 const moreEntries: WorkoutSetProps[] = [
     { id: "1", date: "2026-01-01T00:00:00.000Z", reps: 1 },
@@ -32,28 +36,21 @@ const moreEntries: WorkoutSetProps[] = [
 
 describe("History", () => {
 
-    beforeEach(() => localStorage.clear());
-
-    afterEach(() => {
+    beforeEach(() => {
         localStorage.clear();
-        vi.restoreAllMocks();
+        vi.clearAllMocks();
     });
 
+    // --- localStorage path
     it("shows no workouts saved if no workouts exist", () => {
-        render(
-            <MemoryRouter>
-                <Routes>
-                    <Route index element={<History />} />
-                </Routes>
-            </MemoryRouter>
-        );
+        setup([]);
 
         expect(screen.getByText("History")).toBeInTheDocument();
         expect(screen.getByText("No workouts saved yet")).toBeInTheDocument();
         expect(screen.queryByText("Reps")).not.toBeInTheDocument();
     });
 
-    it("renders table", () => {
+    it("renders table from localStorage", () => {
         setup();
 
         // Columns
@@ -67,24 +64,50 @@ describe("History", () => {
         expect(screen.getByText("None")).toBeInTheDocument();
     });
 
-    it("if data fails to load shows error", () => {
+    it("shows error when reading localStorage fails", () => {
         vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
             throw new Error("storage error");
         });
         
-        render(
-            <MemoryRouter>
-                <Routes>
-                    <Route index element={<History />} />
-                </Routes>
-            </MemoryRouter>
-        );
+        setup();
 
         expect(screen.getByText("Error. Try again")).toBeInTheDocument();
         vi.restoreAllMocks();
     })
 
-    it("clicking edit row shows editing field", () => {
+    // --- with token
+    it ("fetches from backend when token exists", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockResolvedValue({ ok: true, json: async () => defaultEntries });
+
+        setup();
+        await waitFor(() => {
+            expect(screen.getByText("1")).toBeInTheDocument();
+        });
+    });
+
+    it ("shows error when backend load fails", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockResolvedValue({ ok: false, json: async () => {} });
+
+        setup();
+        await waitFor(() => {
+            expect(screen.getByText("Error. Try again")).toBeInTheDocument();
+        });
+    });
+
+    it ("shows error when loading and backend is unreachable", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch.mockRejectedValue(new Error("Network Error"));
+
+        setup();
+        await waitFor(() => {
+            expect(screen.getByText("Error. Try again")).toBeInTheDocument();
+        });
+    });
+
+    // --- Edit
+    it("clicking edit row shows editing fields", () => {
         setup();
 
         // Clicks on first edit button
@@ -95,7 +118,7 @@ describe("History", () => {
         expect(screen.getByDisplayValue("None")).toBeInTheDocument();
     });
 
-    it("editing reps, date and type in a row is successful", () => {
+    it("editing and saving updates the row in localStorage", () => {
         setup();
         fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
 
@@ -118,7 +141,49 @@ describe("History", () => {
         });
     });
 
-    it("canceling the edit makes the row have the old values", () => {
+    it("editing and saving updates the row to the backend", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockResolvedValueOnce({ ok: true, json: async () => {} });
+        
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]));
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(screen.getByText("10")).toBeInTheDocument());
+    });
+
+    it ("shows error when saving to the backend fails", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockResolvedValueOnce({ ok: false, json: async () => ({ errors: ["Error saving"] }) });
+
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]));
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(screen.getByText("Error saving")).toBeInTheDocument());
+    });
+
+    it ("shows error when editing and backend is unreachable", async () => {
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockRejectedValue(new Error("Network Error"));
+
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]));
+        fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(screen.getByText("Could not connect to server")).toBeInTheDocument());
+    });
+
+    it("cancel closes edit without saving", () => {
         setup();
         fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
 
@@ -135,7 +200,8 @@ describe("History", () => {
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     });
-
+    
+    // --- Delete
     it("deleting and then not confirming does not delete the row", () => {
         setup();
 
@@ -144,13 +210,51 @@ describe("History", () => {
         expect(screen.getByText("1")).toBeInTheDocument();
     });
 
-    it("accepting the deletion deletes the row", () => {
+    it("deleting removes the entry from localStorage", () => {
         setup();
 
         vi.spyOn(window, "confirm").mockReturnValue(true);
         fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
         expect(screen.queryByText("1")).not.toBeInTheDocument();
     });
+
+    it("deleting removes the entry via backend", async () => {
+        vi.spyOn(window, "confirm").mockReturnValue(true);
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockResolvedValueOnce({ ok: true, json: async () => {} });
+        
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]));
+        await waitFor(() => expect(screen.queryByText("1")).not.toBeInTheDocument());
+    });
+
+    it("shows error when backend fails", async () => {
+        vi.spyOn(window, "confirm").mockReturnValue(true);
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockResolvedValueOnce({ ok: false, json: async () => ({ errors: ["Error deleting"] }) });
+        
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]));
+        await waitFor(() => expect(screen.getByText("Error deleting")).toBeInTheDocument());
+    });
+
+    it("shows error when deleting and backend is unreachable", async () => {
+        vi.spyOn(window, "confirm").mockReturnValue(true);
+        localStorage.setItem("token", "test-token");
+        mockFetch
+            .mockResolvedValueOnce({ ok: true, json: async () => defaultEntries })
+            .mockRejectedValue(new Error("Network error"));
+        
+        setup();
+        await waitFor(() => fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]));
+        await waitFor(() => expect(screen.getByText("Could not connect to server")).toBeInTheDocument());
+    });
+
+    // --- Pages
 
     it("no pages are shown if there are less than 6 entries", () => {
         setup();

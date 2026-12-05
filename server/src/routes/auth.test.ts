@@ -27,7 +27,7 @@ describe("Register", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[1];
-        expect(error.msg).toBe("Invalid email");
+        expect(error).toBe("Invalid email");
     });
 
     it ("returns 400 when password is missing", async () => {
@@ -37,7 +37,7 @@ describe("Register", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[1];
-        expect(error.msg).toBe("Invalid password");
+        expect(error).toBe("Invalid password");
     });
 
     it("returns 400 when password is too short", async () => {
@@ -47,7 +47,7 @@ describe("Register", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[0];
-        expect(error.msg).toBe("Invalid password");
+        expect(error).toBe("Invalid password");
     });
 
     it("returns 400 when username is invalid", async () => {
@@ -57,7 +57,7 @@ describe("Register", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[0];
-        expect(error.msg).toBe("Invalid username");
+        expect(error).toBe("Invalid username");
     });
 
     it("returns 409 when email is already in use", async () => {
@@ -68,7 +68,7 @@ describe("Register", () => {
             .send({ email: "aaa@aaa.com", password: "longpassword" });
 
         expect(res.status).toBe(409);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Email already in use");
     });
 
@@ -81,7 +81,7 @@ describe("Register", () => {
             .send({ email: "aaa@aaa.com", password: "longpassword", username: "username" });
 
         expect(res.status).toBe(409);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Username already in use");
     });
 
@@ -110,7 +110,7 @@ describe("Login", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[0];
-        expect(error.msg).toBe("Invalid email");
+        expect(error).toBe("Invalid email");
     });
 
     it("returns 400 when password is missing", async () => {
@@ -120,7 +120,7 @@ describe("Login", () => {
 
         expect(res.status).toBe(400);
         const error = res.body.errors[0];
-        expect(error.msg).toBe("Password required");
+        expect(error).toBe("Password required");
     });
 
     it("returns 401 when email does not exist", async () => {
@@ -131,7 +131,7 @@ describe("Login", () => {
             .send({ email: "aaa@aaa.com", password: "123" });
 
         expect(res.status).toBe(401);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Invalid credentials");
     });
 
@@ -146,7 +146,7 @@ describe("Login", () => {
             .send({ email: "aaa@aaa.com", password: "wrong" });
 
         expect(res.status).toBe(401);
-        const error = res.body.error;
+        const error = res.body.errors[0];
         expect(error).toBe("Invalid credentials");
     });
 
