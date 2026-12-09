@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Graph, { buildChartData, buildDayTicks } from "./graph";
-import type { WorkoutSetProps } from "./utils";
+import type { WorkoutSetProps } from "../../../shared/utils";
   
 const data: WorkoutSetProps[] = [
     { id: "1", date: "2026-01-01T00:00:00.000Z", reps: 1 },
@@ -30,7 +30,7 @@ describe("Graph array functions", () => {
     it("puts reps under a type key", () => {
         const result = buildChartData(data);
 
-        expect(result[0].none).toBe(1);
+        expect(result[0].other).toBe(1);
         expect(result[1].sixcount).toBe(2);
     });
 

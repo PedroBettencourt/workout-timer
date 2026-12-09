@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 import Done from "./done";
 
@@ -33,10 +33,12 @@ describe("Done", () => {
         vi.clearAllMocks();
     });
 
+    afterEach(() => cleanup());
+
     it("renders with reps", () => {
         setup();
-        expect(screen.getByText("Workout done!")).toBeInTheDocument();
-        expect(screen.getByText("10")).toBeInTheDocument();
+        expect(screen.getByText("You're done!")).toBeInTheDocument();
+        expect(screen.getByDisplayValue("10")).toBeInTheDocument();
     });
 
     it("redirects to initial page if there are no reps", () => {
@@ -58,7 +60,7 @@ describe("Done", () => {
 
         const saved = JSON.parse(localStorage.getItem("workout-sets")!);
         expect(saved).toHaveLength(1);
-        expect(saved[0]).toMatchObject({ reps: 10, type: "none" });
+        expect(saved[0]).toMatchObject({ reps: 10, type: "other" });
     });
 
     it("pressing Enter saves entry successfuly", () => {
@@ -87,6 +89,16 @@ describe("Done", () => {
         expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     });
 
+    it("clicking the buttons changes the reps", () => {
+        setup();
+
+        fireEvent.click(screen.getByTestId("plus"));
+        fireEvent.click(screen.getByTestId("plus"));
+        fireEvent.click(screen.getByTestId("minus"));
+        
+        expect(screen.getByDisplayValue("11")).toBeInTheDocument();
+    });
+
     it("changing type saves it correctly", () => {
         setup();
 
@@ -99,15 +111,8 @@ describe("Done", () => {
     it("retry button redirects to initial page", () => {
         setup();
 
-        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
         expect(screen.getByText("Timers")).toBeInTheDocument();
-    });
-
-    it("shows rep instead of reps when count is 1", () => {
-        setup(1);
-
-        const reps = screen.getByRole("paragraph");
-        expect(reps).toHaveTextContent(/1 rep\b/i);
     });
 
     it("saved entries are sorted first", () => {

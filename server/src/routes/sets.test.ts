@@ -16,7 +16,7 @@ const userId = "user";
 const token = signToken(userId);
 const authHeader = { Authorization: `Bearer ${token}` };
 
-const mockedSet = { id: "1", userId, date: "2026-01-01T00:00:00.000Z", reps: 10, type: "none" };
+const mockedSet = { id: "1", userId, date: "2026-01-01T00:00:00.000Z", reps: 10, type: "other" };
 
 describe("Get", () => {
 

@@ -1,9 +1,9 @@
 // use prisma-8
 
 enum WorkoutType {
-  none = "none"
   sixcount = "sixcount"
   navyseals = "navyseals"
+  other = "other"
 }
 
 model User {
@@ -19,7 +19,7 @@ model WorkoutSet {
   id Uuid @id @onCreate(uuid())
   date DateTime
   reps Int
-  type WorkoutType @default(none)
+  type WorkoutType @default(other)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId Uuid
   @@index([userId, date])

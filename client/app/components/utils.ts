@@ -2,9 +2,9 @@ import type { WorkoutType } from "../../../shared/utils";
 
 // Workout types for the radio buttons
 export const TYPES: { value: WorkoutType, label: string }[] = [
-    { value: "none", label: "None" },
-    { value: "sixcount", label: "6-Count" },
-    { value: "navyseals", label: "Navy Seals" },
+  { value: "sixcount", label: "6-Count" },
+  { value: "navyseals", label: "Navy Seals" },
+  { value: "other", label: "Other" },
 ];
 
 export const TYPE_LABELS = Object.fromEntries(
@@ -20,9 +20,15 @@ export function formatTime(time: number) {
 
   if (minutes === 0) return `${seconds}.${frac}`;
   
-  return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}.${frac}`;
+  return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
 };
 
+export function formatTimeSet(time: number) {
+  const minutes = Math.floor(time / 60);
+  const seconds = Math.floor(time % 60);
+  
+  return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+};
 
 // Format date (e.g. "30/10/2026, 14:03")
 const dateFormatter = new Intl.DateTimeFormat("en-gb", {

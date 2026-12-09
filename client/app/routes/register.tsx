@@ -39,19 +39,19 @@ export default function Register() {
 
     return (
         <section className="flex flex-col items-center gap-12">
-            <h2 className="text-4xl font-semibold text-(color:--muted)">Register</h2>
+            <h2 className="text-[50px] font-bold text-(color:--dark)">Register</h2>
             
             <form 
-                className="flex flex-col gap-4 w-80" 
+                className="flex flex-col gap-8 w-80" 
                 onSubmit={(e) => {
                     e.preventDefault(); 
                     handleRegister();
                 }}
             >
-                <div className="flex flex-col gap-1">
-                    <label htmlFor="email" className="text-(color:--muted)">Email</label>
+                <div className="flex flex-col gap-2 items-center">
+                    <label htmlFor="email" className="text-[36px] font-semibold text-(color:--dark)">Email</label>
                     <input
-                        className="field"
+                        className="input"
                         id="email"
                         type="email"
                         required
@@ -59,10 +59,10 @@ export default function Register() {
                         onChange={(e) => setEmail(e.target.value)}
                     />
                 </div>
-                <div className="flex flex-col gap-1">
-                    <label htmlFor="password" className="text-(color:--muted)">Password</label>
+                <div className="flex flex-col gap-2 items-center">
+                    <label htmlFor="password" className="text-[36px] font-semibold text-(color:--dark)">Password</label>
                     <input
-                        className="field"
+                        className="input"
                         id="password"
                         type="password"
                         required
@@ -70,10 +70,10 @@ export default function Register() {
                         onChange={(e) => setPassword(e.target.value)}
                     />
                 </div>
-                <div className="flex flex-col gap-1">
-                    <label htmlFor="username" className="text-(color:--muted)">Username <span className="text-sm opacity-60">(optional)</span></label>
+                <div className="flex flex-col gap-2 items-center">
+                    <label htmlFor="username" className="text-[36px] font-semibold text-(color:--dark)">Username <span className="text-sm opacity-60">(optional)</span></label>
                     <input
-                        className="field"
+                        className="input"
                         id="username"
                         type="text"
                         value={username}
@@ -81,16 +81,16 @@ export default function Register() {
                     />
                 </div>
 
-                <button type="submit" className="btn btn-lg btn-accent self-center w-30" disabled={loading || !email || !password}>
+                <button type="submit" className="btn btn-accent self-center font-bold text-[30px] w-45 h-20" disabled={loading || !email || !password}>
                     { loading ? "Registering..." : "Register" }
                 </button>
 
                 {errors.length > 0 && errors.map((error, i) => (
-                    <p key={i} role="alert" className="text-center text-(color:--muted)">{error}</p>
+                    <p key={i} role="alert" className="text-center text-(color:--error)">{error}</p>
                 ))}
             </form>
-            <p className="text-(color:--muted) text-sm">
-                Already have an account? <Link to="/login" className="text-(color:--text)">Sign in</Link>
+            <p className="font-medium text-[20px] text-(color:--contrast)">
+                <Link to="/login">Already have an account? Sign in</Link>
             </p>
         </section>
     );

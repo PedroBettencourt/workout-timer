@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { dateFromISO, dateToISO, formatDate, TYPES, TYPE_LABELS } from "../components/utils";
-import { MAX_REPS, type WorkoutSetProps, type WorkoutType } from "../../../shared/utils";
+import { type WorkoutSetProps, type WorkoutType } from "../../../shared/utils";
 import Graph from "../components/graph";
 import { BACKEND_URL } from "../components/api";
 
@@ -141,29 +141,29 @@ export default function History() {
 
     return (
         <section className="flex flex-col justify-center items-center gap-6">
-            <h2 className="text-4xl font-semibold text-(color:--muted)">History</h2>
+            <h2 className="text-[50px] font-bold text-(color:--dark)">History</h2>
             
-            {loadingData && <p className="text-(color:--muted)">Loading...</p>}
-            {errorLoading && <p className="text-(color:--muted)">Error. Try again</p>}
+            {loadingData && <p className="text-(color:--lightcontrast)">Loading...</p>}
+            {errorLoading && <p className="text-(color:--error)">Error. Try again</p>}
 
             {!loadingData && !errorLoading && data.length === 0 && (
-                <p className="text-(color:--muted)">No workouts saved yet</p>
+                <p className="text-(color:--contrast)">No workouts saved yet</p>
             )}
             
             {data.length > 0 && (
                 <>
                     {/* table */}
-                    <h3 className="text-2xl font-semibold text-(color:--muted)">Table</h3>
-                    <section className="grid min-h-[17rem] content-start grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
-                        <div className="col-span-4 grid grid-cols-subgrid text-sm font-semibold text-(color:--muted)">                    
-                            <span className="text-center">Reps</span>
-                            <span className="px-3">Date</span>
-                            <span className="text-center">Type</span>
+                    <h3 className="text-[36px] font-semibold">Table</h3>
+                    <section className="grid min-h-[15rem] content-start grid-cols-[5rem_15rem_8rem_12rem] items-center gap-2">
+                        <div className="col-span-4 grid grid-cols-subgrid text-sm font-semibold">                    
+                            <span className="font-medium text-[24px] text-center">Reps</span>
+                            <span className="font-medium text-[24px] px-3">Date</span>
+                            <span className="font-medium text-[24px] text-center">Type</span>
                             <span />
                         </div>
                         {pageContent.map(item => {
-                            const isDeleting = loadingAction?.id === item.id && loadingAction.kind === "delete";
-                            const isSaving = loadingAction?.id === item.id && loadingAction.kind === "edit";
+                            const isDeleting = loadingAction?.kind === "delete" && loadingAction.id === item.id;
+                            const isSaving = loadingAction?.kind === "edit" && loadingAction.id === item.id;
 
                             return editingIds.has(item.id) ? (
                                 <EditRow 
@@ -175,19 +175,19 @@ export default function History() {
                                 />
                             ) : (
                                 <div className="col-span-4 grid grid-cols-subgrid items-center" key={item.id}>
-                                    <span className="text-center">{item.reps}</span>
-                                    <span className="px-3 text-(color:--muted)">{formatDate(new Date(item.date))}</span>
-                                    <span className="text-center text-(color:--muted)">{TYPE_LABELS[item.type ?? "none"]}</span>
+                                    <span className="text-[20px] text-center">{item.reps}</span>
+                                    <span className="text-[20px] px-3">{formatDate(new Date(item.date))}</span>
+                                    <span className="text-[20px] text-center">{TYPE_LABELS[item.type ?? "other"]}</span>
                                     <div className="flex justify-end gap-2">
                                         <button
-                                            className="btn btn-sm btn-muted w-20"
+                                            className="btn btn-sm btn-accent w-22 h-7"
                                             onClick={() => startEdit(item.id)}
                                             disabled={isDeleting}
                                         >
                                             Edit
                                         </button>
                                         <button
-                                            className="btn btn-sm btn-muted text-red-400 w-20"
+                                            className="btn btn-sm btn-muted w-22 h-7"
                                             onClick={() => handleDelete(item.id)}
                                             disabled={isDeleting}
                                         >
@@ -200,21 +200,21 @@ export default function History() {
                     </section>
 
                     {errorAction.length > 0 && errorAction.map((error, i) => (
-                        <p key={i} role="alert" className="text-center text-(color:--muted)">{error}</p>
+                        <p key={i} role="alert" className="text-center text-(color:--error)">{error}</p>
                     ))}
 
                     {totalPages > 1 && (
                         <nav className="flex items-center gap-4" aria-label="Pagination">
                             <button 
-                                className="btn btn-sm btn-muted"
+                                className="btn btn-muted w-20 h-8"
                                 onClick={() => setPage((prev) => prev - 1)}
                                 disabled={page === 1}
                             >
                                 Previous
                             </button>
-                            <span className="text-(color:--muted) tabular-nums">{page} / {totalPages}</span>
+                            <span className="tabular-nums">{page} / {totalPages}</span>
                             <button 
-                                className="btn btn-sm btn-muted"
+                                className="btn btn-muted w-20 h-8"
                                 onClick={() => setPage((prev) => prev + 1)}
                                 disabled={page === totalPages}
                             >
@@ -222,8 +222,8 @@ export default function History() {
                             </button>
                         </nav>
                     )}
-                    <h3 className="text-2xl font-semibold text-(color:--muted)">Graph</h3>
-                    <Graph data={data}/>
+                <h3 className="text-[36px] font-semibold">Graph</h3>
+                <Graph data={data}/>
                 </>
             )}
         </section>
@@ -243,12 +243,12 @@ function EditRow({
 }) {
     const [reps, setReps] = useState(item.reps);
     const [date, setDate] = useState(dateFromISO(item.date));
-    const [type, setType] = useState<WorkoutType>(item.type ?? "none");
+    const [type, setType] = useState<WorkoutType>(item.type ?? "other");
 
     function handleRepsChange(e: React.ChangeEvent<HTMLInputElement>) {
         const raw = e.target.value;
         const value = Math.max(Math.floor(Number(raw)) || 0, 0);
-        setReps(Math.min(value, MAX_REPS));
+        setReps(value);
     }
 
     function handleDateChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -271,10 +271,9 @@ function EditRow({
             onSubmit={handleSubmit}
         >
             <input
-                className="field text-center font-bold"
+                className="edit text-[20px] text-center"
                 type="number"
                 min={1}
-                max={MAX_REPS}
                 step={1}
                 autoComplete="off"
                 value={reps || ""}
@@ -282,12 +281,12 @@ function EditRow({
                 onChange={handleRepsChange}
             />
             <input 
-                className="field"
+                className="edit text-[20px] px-3"
                 type="datetime-local"
                 value={date} 
                 onChange={handleDateChange} 
             />
-            <select className="field" value={type} onChange={handleTypeChange}>
+            <select className="edit text-[20px] text-center" value={type} onChange={handleTypeChange}>
                 {TYPES.map((i) => (
                     <option key={i.value} value={i.value}>{i.label}</option>
                 ))}
@@ -295,14 +294,14 @@ function EditRow({
             <div className="flex justify-end gap-2">
                 <button
                     type="submit"
-                    className="btn btn-sm btn-accent w-20"
+                    className="btn btn-sm btn-accent w-22 h-7"
                     disabled={isSaving}
                 >
                     {isSaving ? "Saving..." : "Save"}
                 </button>
                 <button
                     type="button"
-                    className="btn btn-sm btn-muted w-20"
+                    className="btn btn-sm btn-muted w-22 h-7"
                     onClick={onCancel}
                     disabled={isSaving}
                 >

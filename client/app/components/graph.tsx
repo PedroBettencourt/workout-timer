@@ -16,9 +16,9 @@ import { useMemo } from "react";
 const shortDate = new Intl.DateTimeFormat("en-gb", { day: "2-digit", month: "2-digit" });
 
 const TYPE_COLORS: Record<WorkoutType, string> = {
-    none: "var(--muted)",
-    sixcount: "var(--accent)",
-    navyseals: "var(--text)",
+    sixcount: "var(--color)",
+    navyseals: "var(--contrast)",
+    other: "var(--lightcontrast)",
 };
 
 export function buildChartData(data: WorkoutSetProps[]) {
@@ -26,7 +26,7 @@ export function buildChartData(data: WorkoutSetProps[]) {
             .sort((a, b) => a.date.localeCompare(b.date))
             .map((item) => ({ 
                 date: new Date(item.date).getTime(), 
-                [item.type ?? "none"]: item.reps 
+                [item.type ?? "other"]: item.reps 
             }));
 };
 
@@ -47,7 +47,7 @@ export default function Graph({data}: {data: WorkoutSetProps[]}) {
         <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 8, right: 24, bottom: 24, left: 8 }}>
-                    <CartesianGrid stroke="var(--surface)" vertical={false} />
+                    <CartesianGrid stroke="var(--contrast)" vertical={false} />
                     <XAxis
                         dataKey="date"
                         type="number"
@@ -55,23 +55,23 @@ export default function Graph({data}: {data: WorkoutSetProps[]}) {
                         domain={["dataMin", "dataMax"]}
                         ticks={dayTicks}
                         tickFormatter={(date) => shortDate.format(date)}
-                        stroke="var(--muted)"
+                        stroke="var(--lightcontrast)"
                         tickLine={false}
                         tickMargin={8}
                     >
-                        <Label value="Date" position="bottom" offset={8} fill="var(--muted)" />
+                        <Label value="Date" position="bottom" offset={8} fill="var(--lightcontrast)" />
                     </XAxis>
                     <YAxis 
-                        stroke="var(--muted)" 
+                        stroke="var(--lightcontrast)" 
                         allowDecimals={false} 
                         tickLine={false}
                         tickMargin={8}
                     >
-                        <Label value="Reps" position="insideLeft" angle={-90} style={{ textAnchor: "middle" }} fill="var(--muted)" />
+                        <Label value="Reps" position="insideLeft" angle={-90} style={{ textAnchor: "middle" }} fill="var(--lightcontrast)" />
                     </YAxis>
                     <Tooltip
                         labelFormatter={(date) => formatDate(new Date(Number(date)))}
-                        contentStyle={{ background: "var(--surface)", border: "none", borderRadius: 12 }}
+                        contentStyle={{ background: "var(--contrast)", border: "none", borderRadius: 12 }}
                     />
                     <Legend position="top" offset={6} />
                     {TYPES.map(type => (

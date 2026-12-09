@@ -30,8 +30,8 @@ const moreEntries: WorkoutSetProps[] = [
     { id: "2", date: "2026-02-02T00:00:00.000Z", reps: 2, type: "sixcount" },
     { id: "3", date: "2026-03-03T00:00:00.000Z", reps: 3, type: "navyseals" },
     { id: "4", date: "2026-01-01T00:00:00.000Z", reps: 4 },
-    { id: "5", date: "2026-02-02T00:00:00.000Z", reps: 5, type: "none" },
-    { id: "6", date: "2026-03-03T00:00:00.000Z", reps: 6, type: "none" },
+    { id: "5", date: "2026-02-02T00:00:00.000Z", reps: 5, type: "other" },
+    { id: "6", date: "2026-03-03T00:00:00.000Z", reps: 6, type: "other" },
 ];
 
 describe("History", () => {
@@ -61,7 +61,7 @@ describe("History", () => {
         // Values
         expect(screen.getByText("1")).toBeInTheDocument();
         expect(screen.getByText("01/01/2026, 00:00")).toBeInTheDocument();
-        expect(screen.getByText("None")).toBeInTheDocument();
+        expect(screen.getByText("Other")).toBeInTheDocument();
     });
 
     it("shows error when reading localStorage fails", () => {
@@ -115,7 +115,7 @@ describe("History", () => {
 
         expect(screen.getByDisplayValue("1")).toBeInTheDocument();
         expect(screen.getByDisplayValue("2026-01-01T00:00")).toBeInTheDocument();
-        expect(screen.getByDisplayValue("None")).toBeInTheDocument();
+        expect(screen.getByDisplayValue("Other")).toBeInTheDocument();
     });
 
     it("editing and saving updates the row in localStorage", () => {
@@ -124,7 +124,7 @@ describe("History", () => {
 
         fireEvent.change(screen.getByDisplayValue("1"), { target: { value: "10" } });
         fireEvent.change(screen.getByDisplayValue("2026-01-01T00:00"), { target: { value: "2026-01-10T00:00" } });
-        fireEvent.change(screen.getByDisplayValue("None"), { target: { value: "sixcount" } });
+        fireEvent.change(screen.getByDisplayValue("Other"), { target: { value: "sixcount" } });
 
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(screen.getByText("10")).toBeInTheDocument();

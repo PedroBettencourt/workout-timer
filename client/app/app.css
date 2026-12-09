@@ -1,18 +1,42 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/SpaceGrotesk-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/SpaceGrotesk-Medium.ttf") format("truetype");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/SpaceGrotesk-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/SpaceGrotesk-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 :root {
-  --background: #2A1B3D;
-  --surface: #43295E;
-  --text: #FBF3FF;
-  --muted: #C3A8DC;
-  --accent:	#FFA384;
-  --on-accent: #2A1B3D;
-  color-scheme: dark;
+  --background: #FFF5ED;
+  --lightcontrast: #7789B6;
+  --semilight: #FFC799;
+  --contrast: #4962AB;
+  --color:	#E65D07;
+  --dark: #0F0E1C;
+  --error: #e62807;
 }
 
 html,
@@ -21,23 +45,40 @@ body {
   color: var(--text);
 }
 
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
 @layer components {
   .btn {
-    @apply rounded-full font-bold enabled:hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed;
-  }
-  .btn-sm {
-    @apply h-10 px-4 text-sm;
-  }
-  .btn-lg {
-    @apply w-25 py-3 text-lg;
+    @apply rounded-[10px] enabled:hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-accent {
-    @apply bg-(color:--accent) text-(color:--on-accent);
+    @apply bg-(color:--contrast) text-(color:--background);
   }
   .btn-muted {
-    @apply bg-(color:--surface) text-(color:--muted);
+    @apply bg-(color:--lightcontrast) text-(color:--background);
   }
   .field {
-    @apply h-10 w-full min-w-0 rounded-full bg-(color:--surface) px-3 text-(color:--text) outline-none placeholder:text-(color:--muted) focus-visible:ring-2 focus-visible:ring-(color:--accent);
+    @apply flex items-stretch w-[260px] h-[50px] rounded-[10px] bg-(color:--contrast);
+  }
+  .field-input {
+    @apply h-[50px] w-[210px] rounded-[10px] border-[4px] bg-(color:--lightcontrast) border-(color:--contrast) text-(color:--background) font-medium text-[36px] leading-none text-center tracking-normal focus-visible:ring-2 focus-visible:ring-(color:--semilight);
+  }
+  .field-btn {
+    @apply font-medium text-[24px] leading-none text-(color:--background);
+  }
+  .edit {
+    @apply flex items-stretch w-full h-[30px] rounded-[10px] text-[16px] text-(color:--dark) font-medium bg-(color:--lightcontrast);
+  }
+  .input {
+    @apply h-[50px] w-[300px] rounded-[10px] border-[4px] bg-(color:--lightcontrast) border-(color:--contrast) text-(color:--background) font-medium text-[36px] leading-none text-center;
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatTime, formatDate, dateFromISO, dateToISO } from "./utils";
-import { changeTimeSet, TIME_SET, MAX_REPS } from "../../../shared/utils"
+import { changeTimeSet, TIME_SET } from "../../../shared/utils"
 
 describe("formatTime", () => {
     it("shows only seconds under 1 minute", () => {
@@ -8,11 +8,11 @@ describe("formatTime", () => {
     });
 
     it("shows minutes after 60 seconds", () => {
-        expect(formatTime(70)).toBe("1:10.0");
+        expect(formatTime(70)).toBe("1:10");
     });
 
     it("shows minutes and seconds correctly below 70 seconds", () => {
-        expect(formatTime(67)).toBe("1:07.0");
+        expect(formatTime(67)).toBe("1:07");
     });
 });
 
@@ -35,6 +35,5 @@ describe("changeTimeSet", () => {
     it("updates set time and max reps", () => {
         changeTimeSet(50);
         expect(TIME_SET).toBe(50);
-        expect(MAX_REPS).toBe(50);
     });
 });

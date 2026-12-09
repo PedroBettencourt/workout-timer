@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { formatDate, TYPES } from "../components/utils";
-import { MAX_REPS, type WorkoutType } from "../../../shared/utils";
+import { type WorkoutType } from "../../../shared/utils";
 import { BACKEND_URL } from "../components/api";
 
 export default function Done() {
@@ -10,7 +10,7 @@ export default function Done() {
 
     const [reps, setReps] = useState(initialReps);
     const [now] = useState(() => new Date());
-    const [type, setType] = useState<WorkoutType>("none");
+    const [type, setType] = useState<WorkoutType>("other");
 
     const [loadingSave, setLoadingSave] = useState(false); // For future backend
     const [errorSave, setErrorSave] = useState<string[]>([]);
@@ -21,7 +21,7 @@ export default function Done() {
     function handleRepsChange(e: React.ChangeEvent<HTMLInputElement>) {
         const raw = e.target.value;
         const value = Math.max(Math.floor(Number(raw)) || 0, 0);
-        setReps(Math.min(value, MAX_REPS));
+        setReps(value);
     }
 
     async function handleSave() {
@@ -66,84 +66,102 @@ export default function Done() {
         navigate("/history", { replace: true });
     }
 
-    function handleRetry() {
+    function handleCancel() {
         navigate("/", { replace: true });
     }
 
     return (
-        <section className="flex flex-col items-center gap-12 tabular-nums">
-            <h2 className="text-4xl font-semibold text-(color:--muted)">Workout done!</h2>
+        <section className="flex flex-col items-center gap-16">
+            <h2 className="text-[50px] font-bold text-(color:--dark)">You're done!</h2>
             
             <form 
-                className="flex items-center gap-2" 
+                className="flex flex-col items-center gap-16" 
                 onSubmit={(e) => {
                     e.preventDefault(); 
                     handleSave();
                 }}
             >
-                <label htmlFor="reps" className="text-(color:--muted)">Reps:</label>
-                <input
-                    className="field w-30 text-2xl text-center font-bold"
-                    id="reps"
-                    type="number"
-                    min={1}
-                    max={MAX_REPS}
-                    step={1}
-                    autoComplete="off"
-                    value={reps || ""}
-                    placeholder="100"
-                    onChange={handleRepsChange}
-                />
-            </form>
-            <div
-                role="radiogroup"
-                aria-labelledby="type-label"
-                className="flex flex-wrap items-center justify-center gap-2"
-            >
-                <span id="type-label" className="text-(color:--muted)">Type:</span>
-                <div className="flex gap-2">
-                    {TYPES.map(item => (
-                    <label
-                        key={item.value}
-                        className="btn btn-sm inline-flex cursor-pointer items-center bg-(color:--surface) text-(color:--muted) has-checked:bg-(color:--accent) has-checked:text-(color:--on-accent) hover:brightness-110"
-                    >
+                <div className="flex flex-col gap-2 items-center">
+                    <label htmlFor="reps" className="text-[36px] font-semibold text-(color:--dark)">Your final Reps:</label>
+                    <div className="field">
                         <input
-                            type="radio"
-                            name="type"
-                            value={item.value}
-                            checked={type === item.value}
-                            onChange={() => setType(item.value)}
-                            className="sr-only"
+                            className="field-input"
+                            id="reps"
+                            type="number"
+                            min={1}
+                            step={1}
+                            autoComplete="off"
+                            value={reps || ""}
+                            placeholder="100"
+                            onChange={handleRepsChange}
                         />
-                        {item.label}
-                    </label>
+                        <div className="flex flex-col w-[50px]">
+                            <button
+                                type="button"
+                                className="field-btn"
+                                data-testId="plus"
+                                onClick={() => setReps(prev => prev + 1)}
+                            >
+                                <span className="inline-block rotate-180 translate-y-1">v</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="field-btn"
+                                data-testId="minus"
+                                onClick={() => {
+                                    if (reps >= 1) setReps(prev => prev - 1)
+                                }}
+                            >
+                                <span className="inline-block -translate-y-1">v</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p className="text-[36px] font-semibold">Is this correct?</p>
+                </div>
+                <div className="flex flex-col gap-2 items-center">
+                    <span id="type-label" className="text-[36px] font-semibold text-(color:--dark)">Type of Workout</span>
+                    <div className="flex gap-8">
+                        {TYPES.map(item => (
+                        <label
+                            key={item.value}
+                            className="relative inline-flex h-[46px] cursor-pointer items-center font-medium text-[36px] text-(color:--dark) pl-[41px]
+                                before:absolute before:left-[9px] before:top-[10px] before:size-[26px] before:rounded-[50px] before:border-4 before:border-(color:--contrast) before:bg-(color:--background) before:content-['']
+                                has-checked:before:bg-(color:--contrast)"
+                        >
+                            <input
+                                type="radio"
+                                name="type"
+                                value={item.value}
+                                checked={type === item.value}
+                                onChange={() => setType(item.value)}
+                                className="sr-only"
+                            />
+                            {item.label}
+                        </label>
+                        ))}
+                    </div>
+                </div>
+                
+                <div className="flex flex gap-6">
+                    <button
+                        type="submit"
+                        className="btn btn-accent w-[170px] h-[50px] text-[36px] font-medium"
+                        disabled= {loadingSave || reps < 1}
+                    >
+                        {loadingSave ? "Saving..." : "Save"}
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-muted w-[170px] h-[50px] text-[36px] font-medium"
+                        onClick={handleCancel}
+                        >
+                        Cancel
+                    </button>
+                    {errorSave.length > 0 && errorSave.map((error, i) => (
+                        <p key={i} role="alert" className="text-center text-(color:--error)">{error}</p>
                     ))}
                 </div>
-            </div>
-
-            <p className="text-(color:--muted) text-center">
-                Save <span className="font-bold text-(color:--text)">{reps}</span> 
-                {reps === 1 ? " rep" : " reps"} on {formatDate(now)}?</p>
-
-            <div className="flex flex-col items-center gap-5">
-                <button
-                    className="btn btn-lg btn-accent w-20"
-                    onClick={handleSave}
-                    disabled= {loadingSave || reps < 1}
-                >
-                    {loadingSave ? "Saving..." : "Save"}
-                </button>
-                <button
-                    className="btn btn-sm btn-muted w-20"
-                    onClick={handleRetry}
-                    >
-                    Retry
-                </button>
-                {errorSave.length > 0 && errorSave.map((error, i) => (
-                    <p key={i} role="alert" className="text-center text-(color:--muted)">{error}</p>
-                ))}
-            </div>
-
+            </form>
         </section>
     );
 }
