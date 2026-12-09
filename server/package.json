@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/app.ts",
+    "dev": "tsx watch src/index.ts",
     "emit": "prisma contract emit --output-path src/prisma",
     "build": "npm run emit && tsc",
     "start": "node dist/index.js",
@@ -39,6 +39,7 @@
     "vitest": "^5.1.2"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "argon2@0.45.2": true
   }
 }
