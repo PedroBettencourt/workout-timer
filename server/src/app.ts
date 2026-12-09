@@ -1,7 +1,7 @@
 import express, { ErrorRequestHandler } from "express";
 import cors from "cors";
-import authRouter from "./routes/auth";
-import setsRouter from "./routes/sets";
+import authRouter from "./routes/auth.js";
+import setsRouter from "./routes/sets.js";
 
 const app = express();
 

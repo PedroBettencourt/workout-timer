@@ -1,5 +1,5 @@
-import { db } from "../prisma/db";
-import { type WorkoutType } from "../../../shared/utils";
+import { db } from "../prisma/db.js";
+import { type WorkoutType } from "../../../shared/utils.js";
 
 // Users
 export function createUser(email: string, passwordHash: string, username?: string) {

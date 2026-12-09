@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
-import app from "../app";
-import * as queries from "../lib/queries";
+import app from "../app.js";
+import * as queries from "../lib/queries.js";
 
 vi.mock("../lib/queries", () => ({
     findUserByEmail: vi.fn(),

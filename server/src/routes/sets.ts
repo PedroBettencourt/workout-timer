@@ -1,8 +1,8 @@
 import { Router, Response } from "express";
 import { body, validationResult } from "express-validator";
-import { requireAuth, AuthRequest } from "../middleware/requireAuth";
-import { getSetsByUser, createSet, updateSet, deleteSet } from "../lib/queries";
-import { WorkoutType } from "../../../shared/utils";
+import { requireAuth, AuthRequest } from "../middleware/requireAuth.js";
+import { getSetsByUser, createSet, updateSet, deleteSet } from "../lib/queries.js";
+import { WorkoutType } from "../../../shared/utils.js";
 
 const router = Router();
 router.use(requireAuth);

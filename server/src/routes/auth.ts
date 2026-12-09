@@ -1,8 +1,8 @@
 import { Router, Request, Response } from "express";
 import { body, validationResult } from "express-validator";
-import { findUserByEmail, findUserByUsername, createUser } from "../lib/queries";
+import { findUserByEmail, findUserByUsername, createUser } from "../lib/queries.js";
 import argon2 from "argon2";
-import { signToken } from "../lib/jwt";
+import { signToken } from "../lib/jwt.js";
 
 const router = Router();
 
