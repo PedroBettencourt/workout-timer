@@ -9,8 +9,8 @@ app.use(cors());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-app.use("/auth", authRouter);
-app.use("/sets", setsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/sets", setsRouter);
 
 const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     console.error(err.stack);
